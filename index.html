@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vendly — Price any item. Write the listing. Done.</title>
+<meta name="description" content="Upload a photo of anything you're selling. Vendly gives you a price and a ready-to-post listing in seconds. Free during beta.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1a1a;
+    --ink-soft: #4a4a48;
+    --paper: #fafaf7;
+    --paper-warm: #f4f2ec;
+    --line: #e8e5dd;
+    --line-soft: #f0ede5;
+    --moss: #2d5a3d;
+    --moss-light: #e8f0ea;
+    --rust: #b8593a;
+    --gold: #c89942;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  .page {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .logo {
+    font-family: 'Fraunces', serif;
+    font-size: 36px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .logo em {
+    font-style: italic;
+    color: var(--moss);
+    font-weight: 400;
+  }
+
+  .tagline {
+    font-size: 15px;
+    color: var(--ink-soft);
+    font-weight: 300;
+    max-width: 380px;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+
+  .beta-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--moss);
+    background: var(--moss-light);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 1rem;
+  }
+
+  /* CARD */
+  .card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  /* UPLOAD */
+  .upload-zone {
+    border: 1.5px dashed var(--line);
+    border-radius: 12px;
+    padding: 1.75rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--paper-warm);
+  }
+
+  .upload-zone:hover {
+    border-color: var(--moss);
+    background: var(--moss-light);
+  }
+
+  .upload-icon {
+    width: 40px;
+    height: 40px;
+    background: white;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 8px;
+    border: 1px solid var(--line);
+  }
+
+  .upload-text {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+
+  .upload-sub {
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-weight: 300;
+  }
+
+  input[type=file] { display: none; }
+
+  .previews {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .preview-wrap {
+    position: relative;
+    width: 72px;
+    height: 72px;
+  }
+
+  .preview-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+  }
+
+  .remove-btn {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: white;
+    border: 2px solid white;
+    cursor: pointer;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    padding: 0;
+  }
+
+  /* FORM */
+  .field {
+    margin-top: 1.25rem;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  label .optional {
+    font-weight: 300;
+    color: var(--ink-soft);
+    font-size: 12px;
+  }
+
+  textarea, select, input[type=text] {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: 'Inter', sans-serif;
+    color: var(--ink);
+    background: white;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  textarea:focus, select:focus, input[type=text]:focus {
+    border-color: var(--moss);
+    box-shadow: 0 0 0 3px var(--moss-light);
+  }
+
+  textarea {
+    min-height: 90px;
+    resize: vertical;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 1.25rem;
+  }
+
+  /* BUTTON */
+  .submit-btn {
+    width: 100%;
+    margin-top: 1.5rem;
+    padding: 14px;
+    background: var(--ink);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    letter-spacing: -0.01em;
+  }
+
+  .submit-btn:hover { opacity: 0.88; }
+  .submit-btn:active { transform: scale(0.99); }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* RESULTS */
+  .results { display: none; margin-top: 1rem; }
+  .results.visible { display: block; }
+
+  .loading {
+    text-align: center;
+    padding: 2rem 0;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+
+  .loading-text {
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-top: 14px;
+    font-weight: 300;
+  }
+
+  .dots {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--moss);
+    animation: pulse 1.2s infinite;
+  }
+
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes pulse {
+    0%, 80%, 100% { opacity: 0.3; transform: scale(0.7); }
+    40% { opacity: 1; transform: scale(1); }
+  }
+
+  .result-card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    display: none;
+    animation: slideUp 0.4s ease;
+  }
+
+  .result-card.visible { display: block; }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .price-section {
+    background: linear-gradient(180deg, var(--moss-light) 0%, white 100%);
+    padding: 1.75rem 1.5rem 1.5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .price-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--moss);
+    margin-bottom: 4px;
+  }
+
+  .price-big {
+    font-family: 'Fraunces', serif;
+    font-size: 56px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .price-range {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-top: 8px;
+    font-weight: 300;
+  }
+
+  .listing-section {
+    padding: 1.5rem;
+  }
+
+  .listing-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .listing-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-soft);
+  }
+
+  .copy-btn {
+    font-size: 12px;
+    color: var(--moss);
+    background: var(--moss-light);
+    border: none;
+    border-radius: 8px;
+    padding: 5px 12px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    transition: opacity 0.15s;
+  }
+
+  .copy-btn:hover { opacity: 0.8; }
+
+  .listing-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+
+  .listing-desc {
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.7;
+    white-space: pre-wrap;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .tag {
+    font-size: 12px;
+    padding: 4px 10px;
+    background: var(--paper-warm);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink-soft);
+  }
+
+  /* FEEDBACK STRIP */
+  .feedback {
+    background: var(--paper-warm);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-top: 1rem;
+    font-size: 13px;
+    color: var(--ink-soft);
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  .feedback strong { color: var(--ink); font-weight: 500; }
+  .feedback a { color: var(--moss); font-weight: 500; text-decoration: none; }
+
+  .reset-btn {
+    background: none;
+    border: none;
+    color: var(--moss);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 1rem;
+    font-family: 'Inter', sans-serif;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* ERROR */
+  .error {
+    padding: 1rem 1.25rem;
+    background: #fef0ee;
+    border: 1px solid #f5c6bc;
+    color: #8b3527;
+    border-radius: 12px;
+    font-size: 14px;
+    text-align: center;
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-weight: 300;
+  }
+
+  footer .heart { color: var(--rust); }
+
+  @media (max-width: 480px) {
+    .page { padding: 1.5rem 1rem 3rem; }
+    .row { grid-template-columns: 1fr; }
+    .price-big { font-size: 48px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header>
+    <span class="beta-badge">free during beta</span>
+    <h1 class="logo">Vend<em>ly</em></h1>
+    <p class="tagline">Snap a photo. Get a price and a ready-to-post listing in seconds.</p>
+  </header>
+
+  <div class="card">
+    <label>Photos <span class="optional">(optional but improves accuracy)</span></label>
+    <div class="upload-zone" onclick="document.getElementById('fileInput').click()" id="uploadZone">
+      <div class="upload-icon">📸</div>
+      <div class="upload-text">Tap to add photos</div>
+      <div class="upload-sub">Up to 5 · JPG or PNG</div>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" multiple onchange="handleFiles(this.files)">
+    <div class="previews" id="previews"></div>
+
+    <div class="field">
+      <label for="desc">What is it?</label>
+      <textarea id="desc" placeholder="e.g. Nike Air Force 1, white, men's size 10, worn twice, no box, small scuff on left toe"></textarea>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="condition">Condition</label>
+        <select id="condition">
+          <option value="new with tags">New with tags</option>
+          <option value="like new">Like new</option>
+          <option value="good" selected>Good</option>
+          <option value="fair">Fair</option>
+          <option value="poor">Poor</option>
+        </select>
+      </div>
+      <div>
+        <label for="platform">Selling on</label>
+        <select id="platform">
+          <option value="eBay">eBay</option>
+          <option value="Etsy">Etsy</option>
+          <option value="Poshmark">Poshmark</option>
+          <option value="Facebook Marketplace">Facebook Marketplace</option>
+          <option value="Mercari">Mercari</option>
+          <option value="Depop">Depop</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="submit-btn" id="submitBtn" onclick="generate()">Get my price + listing →</button>
+  </div>
+
+  <div class="results" id="results"></div>
+
+  <div class="feedback" id="feedback" style="display:none">
+    <strong>Help us improve Vendly</strong> — was this useful? Tell us what was wrong or what would make this perfect:
+    <a href="mailto:feedback@vendly.app?subject=Vendly feedback">feedback@vendly.app</a>
+  </div>
+
+  <footer>
+    Made with <span class="heart">♥</span> for resellers · © 2026 Vendly
+  </footer>
+</div>
+
+<script>
+let uploadedImages = [];
+
+function handleFiles(files) {
+  const remaining = 5 - uploadedImages.length;
+  const arr = Array.from(files).slice(0, remaining);
+  arr.forEach(file => {
+    if (!file.type.startsWith('image/')) return;
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Photo too large. Please use images under 5MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = e => {
+      uploadedImages.push({
+        src: e.target.result,
+        media_type: file.type,
+        data: e.target.result.split(',')[1]
+      });
+      renderPreviews();
+    };
+    reader.readAsDataURL(file);
+  });
+  document.getElementById('fileInput').value = '';
+}
+
+function renderPreviews() {
+  const el = document.getElementById('previews');
+  el.innerHTML = uploadedImages.map((img, i) => `
+    <div class="preview-wrap">
+      <img src="${img.src}" alt="Photo ${i+1}">
+      <button class="remove-btn" onclick="removeImg(${i})" aria-label="Remove">×</button>
+    </div>
+  `).join('');
+  document.getElementById('uploadZone').style.display = uploadedImages.length >= 5 ? 'none' : 'block';
+}
+
+function removeImg(i) {
+  uploadedImages.splice(i, 1);
+  renderPreviews();
+}
+
+async function generate() {
+  const description = document.getElementById('desc').value.trim();
+  if (!description && uploadedImages.length === 0) {
+    alert('Please add a description or upload at least one photo.');
+    return;
+  }
+
+  const condition = document.getElementById('condition').value;
+  const platform = document.getElementById('platform').value;
+  const btn = document.getElementById('submitBtn');
+  const resultsEl = document.getElementById('results');
+
+  btn.disabled = true;
+  btn.textContent = 'Analyzing...';
+
+  resultsEl.classList.add('visible');
+  resultsEl.innerHTML = `
+    <div class="loading">
+      <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <div class="loading-text">Reading your item and checking market prices...</div>
+    </div>
+  `;
+  resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  try {
+    const response = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        description,
+        condition,
+        platform,
+        images: uploadedImages.map(img => ({ media_type: img.media_type, data: img.data }))
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.error || 'Request failed');
+    }
+
+    const data = await response.json();
+    showResult(data);
+    document.getElementById('feedback').style.display = 'block';
+  } catch (e) {
+    resultsEl.innerHTML = `<div class="error">${e.message || 'Something went wrong. Please try again.'}</div>`;
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Get my price + listing →';
+}
+
+function showResult(data) {
+  const resultsEl = document.getElementById('results');
+  const tagsHtml = data.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('');
+
+  resultsEl.innerHTML = `
+    <div class="result-card visible">
+      <div class="price-section">
+        <div class="price-label">Suggested price</div>
+        <div class="price-big">${escapeHtml(data.price)}</div>
+        <div class="price-range">Market range: ${escapeHtml(data.price_low)} – ${escapeHtml(data.price_high)}</div>
+      </div>
+      <div class="listing-section">
+        <div class="listing-header">
+          <span class="listing-label">Your listing</span>
+          <button class="copy-btn" onclick="copyListing(this)">Copy listing</button>
+        </div>
+        <div class="listing-title" id="lt">${escapeHtml(data.title)}</div>
+        <div class="listing-desc" id="ld">${escapeHtml(data.description)}</div>
+        <div class="tags">${tagsHtml}</div>
+      </div>
+    </div>
+    <button class="reset-btn" onclick="reset()">Try another item</button>
+  `;
+}
+
+function copyListing(btn) {
+  const title = document.getElementById('lt').textContent;
+  const desc = document.getElementById('ld').textContent;
+  const tags = Array.from(document.querySelectorAll('.tag')).map(t => t.textContent).join(', ');
+  navigator.clipboard.writeText(`${title}\n\n${desc}\n\nTags: ${tags}`);
+  btn.textContent = '✓ Copied!';
+  setTimeout(() => { btn.textContent = 'Copy listing'; }, 2000);
+}
+
+function reset() {
+  uploadedImages = [];
+  renderPreviews();
+  document.getElementById('desc').value = '';
+  document.getElementById('results').innerHTML = '';
+  document.getElementById('results').classList.remove('visible');
+  document.getElementById('feedback').style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function escapeHtml(s) {
+  if (typeof s !== 'string') return '';
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+</script>
+</body>
+</html>
